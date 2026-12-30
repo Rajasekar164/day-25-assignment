@@ -1,122 +1,110 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { useState } from "react";
+
+type Stage = "search" | "cart" | "login" | "checkout" | "failed" | "confirmed";
+
+export default function App() {
+  const [stage, setStage] = useState<Stage>("search");
+  const [destination, setDestination] = useState("");
+  const [hotelAdded, setHotelAdded] = useState(false);
+  const [email, setEmail] = useState("");
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main>
+      <h1>Grandway Trip Planner</h1>
 
-      <div className="ticks"></div>
+      {stage === "search" && (
+        <section>
+          <h2>Find your perfect stay</h2>
+          <label htmlFor="destination">Search destination</label>
+          <input
+            id="destination"
+            placeholder="Enter destination"
+            value={destination}
+            onChange={e => setDestination(e.target.value)}
+          />
+          <button onClick={() => setStage("cart")}>Search</button>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          {destination.trim() && (
+            <article>
+              <h3>{destination} Luxury Hotel</h3>
+              <p>₹5,000 per night</p>
+              <button onClick={() => {
+                setHotelAdded(true);
+                setStage("cart");
+              }}>
+                Add to Cart
+              </button>
+            </article>
+          )}
+        </section>
+      )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      {stage === "cart" && (
+        <section>
+          <h2>Your Cart</h2>
+          {hotelAdded ? (
+            <article>
+              <h3>{destination} Luxury Hotel</h3>
+              <p>Total: ₹5000</p>
+              <button onClick={() => setHotelAdded(false)}>Remove</button>
+              <button onClick={() => setStage("login")}>Proceed to Checkout</button>
+            </article>
+          ) : (
+            <p>Your cart is empty</p>
+          )}
+          <button onClick={() => setStage("search")}>Back to Search</button>
+        </section>
+      )}
+
+      {stage === "login" && (
+        <section>
+          <h2>Login</h2>
+          <label htmlFor="login-email">Email Address</label>
+          <input
+            id="login-email"
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+          <label htmlFor="login-password">Password</label>
+          <input id="login-password" type="password" />
+          <button onClick={() => setStage("checkout")}>
+            Login
+          </button>
+        </section>
+      )}
+
+      {stage === "checkout" && (
+        <section>
+          <h2>Checkout</h2>
+          <p>Booking total: ₹5000</p>
+          <button onClick={() => setStage("failed")}>
+            Simulate Payment Failure
+          </button>
+          <button onClick={() => setStage("confirmed")}>
+            Pay Now
+          </button>
+        </section>
+      )}
+
+      {stage === "failed" && (
+        <section>
+          <h2>Payment Failed</h2>
+          <p>Your payment could not be completed.</p>
+          <button onClick={() => setStage("checkout")}>
+            Retry Payment
+          </button>
+        </section>
+      )}
+
+      {stage === "confirmed" && (
+        <section>
+          <h2>Booking Confirmed!</h2>
+          <p>Your hotel booking was successful.</p>
+          <p>Confirmation sent to {email}</p>
+        </section>
+      )}
+    </main>
+  );
 }
-
-export default App
